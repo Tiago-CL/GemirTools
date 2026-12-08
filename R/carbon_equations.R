@@ -1934,281 +1934,582 @@ varias_pantanal <- function(dap, porc_C = 0.47) {
   return(porc_C * 0.188*(dap^2.266))
 }
 
+
 # =============================================================================
-# Equações alométricas de biomassa/carbono para café (Coffea arabica e
-# Coffea canephora)
-#
-# Convenções
-#   - Todas as funções retornam carbono acima do solo [kg C por planta],
-#     exceto quando indicado em @return.
-#   - porc_C: fração de carbono na biomassa seca (padrão 0.47, IPCC 2006).
-#   - Diâmetros em cm. A altura de medição do diâmetro muda entre os
-#     estudos (base, 15 cm, 40 cm, 1,3 m); use o argumento correspondente.
-#   - "[CONFERIR]" marca pontos em que o texto original é ambíguo ou
-#     ilegível. Confira na fonte antes de usar em inventário oficial.
+# COFFEA ARABICA - BRASIL
 # =============================================================================
 
-
-# -----------------------------------------------------------------------------
-# COFFEA ARABICA
-# -----------------------------------------------------------------------------
-
-#' Café arábica (Coffea arabica) | Bahia
+#' Café arábica (Coffea arabica) | Barra do Choça, BA - SAF convencional com grevílea
 #'
-#' Estado: BA | Compartimento: Total () | R2: - | Syx: - | Peso: Seco
-#' DBH range (cm): - | Autor: Meireles (2018)
-#' referência: Meireles, 2018: CARACTERIZAÇÃO DO ESTOQUE DE CARBONO E EQUAÇÕES ALOMÉTRICAS PARA ESTIMATIVA DE BIOMASSA DE CAFEEIROS ASSOCIADOS À GREVÍLEAS. 0-155.
+#' Estado: BA | Compartimento: Total (aérea + raízes) | R2aj: 0.85 | Syx: 0.898 kg (21.29%) | Peso: Seco
+#' Db range (cm): 1.68-8.20 | Ht (m): 2.50-3.40 | n = 30 | Autor: Meireles et al. (2019); Meireles (2018)
+#' referência: Meireles, I.E.S. et al., 2019: Estimativa da biomassa de cafeeiros em sistemas agroflorestais sob manejo orgânico e convencional em diferentes arranjos. Revista Brasileira de Ciências Ambientais 53: 134-147. DOI 10.5327/Z2176-947820190488. Dissertação de origem: Meireles, 2018: Caracterização do estoque de carbono e equações alométricas para estimativa de biomassa de cafeeiros associados a grevíleas (UESB).
 #'
-#' @param diam_base Diâmetro da base do café [cm]
+#' Modelo M1 (Tabela 5, "Biomassa total", 2º no ranking): B = -1.6877 + 1.3923*Db.
+#' O artigo arredonda os coeficientes para -1.688 e 1.392; os de 4 casas vêm da dissertação.
+#' INCLUI RAÍZES (pivotante + secundárias, escavadas em 0.50 x 0.50 m até 0.50 m de profundidade).
+#' Raízes = 24.1% da biomassa total neste SAF.
+#' Sistema: cv. Catucaí, plantio em 1997 a 2 x 0.5 m, recepa aos 10 anos, desbaste aos 15 anos
+#' (8 895 plantas/ha); Grevillea robusta em renques de 30 x 3 m; 847 m de altitude, Cfa, 734 mm/ano.
+#' Db medido na base do caule, logo acima do ponto de corte (nível do solo). Biomassa total média: 4.22 kg/planta.
+#' Resulta negativo para Db < 1.21 cm.
+#'
+#' @param diam_base Diâmetro da base do caule (Db) [cm]
 #' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
-#' @return Carbono acima do solo [kg]
+#' @return Carbono total da planta (aéreo + raízes) [kg]
 #' @export
-coffee_carbon_meireles2018 <- function(diam_base,
-                                       porc_C = 0.47) {
+Coffeaarabica_TOTAL_Meireles2019_BA_conv <- function(diam_base,
+                                                    porc_C = 0.47) {
+  .coffea_check(diam_base, 1.68, 8.20, "diam_base")
   return(porc_C * (-1.6877 + 1.3923 * diam_base))
 }
 
 
-#' Café arábica (Coffea arabica) | Matagalpa, Nicarágua
+#' Café arábica (Coffea arabica) | Barra do Choça, BA - SAF convencional, parte aérea (Db)
 #'
-#' Estado: Matagalpa (Nicarágua) | Compartimento: Total (aéreo: folhas + ramos + caule) | R2: 0.95 (aj.) | Syx: - | Peso: Seco
-#' D15 range (cm): - (biomassa amostrada: 0.005-2.8 kg/planta; n = 96) | Autor: Segura, Kanninen & Suárez (2006)
-#' referência: Segura, M.; Kanninen, M.; Suárez, D., 2006: Allometric models for estimating aboveground biomass of shade trees and coffee bushes grown together. Agroforestry Systems 68: 143-150.
-#' Modelo: log10(B) = -1.15 + 1.66*log10(d15) + 0.54*log10(h). Sem fator de correção de viés logarítmico.
+#' Estado: BA | Compartimento: Parte aérea | R2aj: 0.85 | Syx: 0.723 kg (22.64%) | Peso: Seco
+#' Db range (cm): 1.68-8.20 | n = 30 | Autor: Meireles et al. (2019)
+#' referência: Meireles et al., 2019, RBCIAMB 53: 134-147 (ver acima).
+#'
+#' Modelo M1 (Tabela 5, "Biomassa parte aérea", 2º no ranking): B = -1.533 + 1.114*Db.
+#' Mesmo sistema da função anterior. Resulta negativo para Db < 1.38 cm.
+#'
+#' @param diam_base Diâmetro da base do caule (Db) [cm]
+#' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
+#' @return Carbono acima do solo [kg]
+#' @export
+Coffeaarabica_AGB_Meireles2019_BA_conv <- function(diam_base,
+                                                    porc_C = 0.47) {
+  .coffea_check(diam_base, 1.68, 8.20, "diam_base")
+  return(porc_C * (-1.533 + 1.114 * diam_base))
+}
+
+
+#' Café arábica (Coffea arabica) | Barra do Choça, BA - SAF convencional, parte aérea (diâmetro médio)
+#'
+#' Estado: BA | Compartimento: Parte aérea | R2aj: 0.85 | Syx: 0.723 kg (22.62%) | Peso: Seco
+#' d range (cm): 1.14-4.18 | n = 30 | Autor: Meireles et al. (2019)
+#' referência: Meireles et al., 2019, RBCIAMB 53: 134-147 (ver acima).
+#'
+#' Modelo M9 (Tabela 5, 1º no ranking): B = 0.507*d^1.923.
+#' d = média de Db (base), Dm (a 50% do comprimento do caule) e Dt (a 10 cm do ápice).
+#'
+#' @param diam_medio Diâmetro médio d = (Db + Dm + Dt)/3 [cm]
+#' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
+#' @return Carbono acima do solo [kg]
+#' @export
+Coffeaarabica_AGB_Meireles2019_BA_conv_dmed <- function(diam_medio,
+                                                         porc_C = 0.47) {
+  .coffea_check(diam_medio, 1.14, 4.18, "diam_medio")
+  return(porc_C * (0.507 * diam_medio^1.923))
+}
+
+
+#' Café arábica (Coffea arabica) | Barra do Choça, BA - SAF convencional, total (diâmetro médio)
+#'
+#' Estado: BA | Compartimento: Total (aérea + raízes) | R2aj: 0.85 | Syx: 0.893 kg (21.16%) | Peso: Seco
+#' d range (cm): 1.14-4.18 | n = 30 | Autor: Meireles et al. (2019)
+#' referência: Meireles et al., 2019, RBCIAMB 53: 134-147 (ver acima).
+#'
+#' Modelo M9 (Tabela 5, "Biomassa total", 1º no ranking): B = 0.744*d^1.820.
+#' d = média de Db, Dm e Dt.
+#'
+#' @param diam_medio Diâmetro médio d = (Db + Dm + Dt)/3 [cm]
+#' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
+#' @return Carbono total da planta (aéreo + raízes) [kg]
+#' @export
+Coffeaarabica_TOTAL_Meireles2019_BA_conv_dmed <- function(diam_medio,
+                                                         porc_C = 0.47) {
+  .coffea_check(diam_medio, 1.14, 4.18, "diam_medio")
+  return(porc_C * (0.744 * diam_medio^1.820))
+}
+
+
+#' Café arábica (Coffea arabica) | Ibicoara, BA - SAF orgânico com grevílea, parte aérea
+#'
+#' Estado: BA | Compartimento: Parte aérea | R2aj: 0.75 | Syx: 0.785 kg (15.69%) | Peso: Seco
+#' d range (cm): 2.70-4.15 | Ht (m): 2.03-3.20 | n = 20 | Autor: Meireles et al. (2019)
+#' referência: Meireles et al., 2019, RBCIAMB 53: 134-147 (ver acima).
+#'
+#' Modelo M6 (Tabela 4, 1º no ranking): log10(B) = -0.758 + 1.959*log10(d) + 0.992*log10(Ht),
+#' multiplicado pelo fator de correção de Meyer FM = 1.012, como no artigo.
+#' Sistema: cv. Catucaí Vermelho plantado em 2005 a 4.0 x 0.75 m (3 333 plantas/ha), com
+#' grevílea a 104 árv./ha; 1 100 m de altitude, Cfb, 1 166 mm/ano; manejo orgânico e fertirrigação.
+#' d = média de Db, Dm e Dt. Biomassa total média: 6.16 kg/planta.
+#'
+#' @param diam_medio Diâmetro médio d = (Db + Dm + Dt)/3 [cm]
+#' @param altura Altura total (Ht) [m]
+#' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
+#' @return Carbono acima do solo [kg]
+#' @export
+Coffeaarabica_AGB_Meireles2019_BA_org <- function(diam_medio,
+                                                   altura,
+                                                   porc_C = 0.47) {
+  .coffea_check(diam_medio, 2.70, 4.15, "diam_medio")
+  .coffea_check(altura, 2.03, 3.20, "altura")
+  return(porc_C * 1.012 * 10^(-0.758 + 1.959 * log10(diam_medio) + 0.992 * log10(altura)))
+}
+
+
+#' Café arábica (Coffea arabica) | Ibicoara, BA - SAF orgânico com grevílea, total
+#'
+#' Estado: BA | Compartimento: Total (aérea + raízes) | R2aj: 0.70 | Syx: 1.003 kg (16.25%) | Peso: Seco
+#' d range (cm): 2.70-4.15 | Ht (m): 2.03-3.20 | n = 20 | Autor: Meireles et al. (2019)
+#' referência: Meireles et al., 2019, RBCIAMB 53: 134-147 (ver acima).
+#'
+#' Modelo M6 (Tabela 4, "Biomassa Total", 1º no ranking):
+#' log10(B) = -0.512 + 1.801*log10(d) + 0.825*log10(Ht), x FM = 1.012.
+#' Raízes = 18.8% da biomassa total neste SAF.
+#'
+#' @param diam_medio Diâmetro médio d = (Db + Dm + Dt)/3 [cm]
+#' @param altura Altura total (Ht) [m]
+#' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
+#' @return Carbono total da planta (aéreo + raízes) [kg]
+#' @export
+Coffeaarabica_TOTAL_Meireles2019_BA_org <- function(diam_medio,
+                                                   altura,
+                                                   porc_C = 0.47) {
+  .coffea_check(diam_medio, 2.70, 4.15, "diam_medio")
+  .coffea_check(altura, 2.03, 3.20, "altura")
+  return(porc_C * 1.012 * 10^(-0.512 + 1.801 * log10(diam_medio) + 0.825 * log10(altura)))
+}
+
+
+#' Café arábica (Coffea arabica) | Três Pontas, MG - Meyer, ajuste geral (7 e 16 anos)
+#'
+#' Estado: MG | Compartimento: Total (folhas + galhos + tronco + raízes finas, grossas e pivotante) | R2aj: 0.7131 | Syx: 28.14% | Peso: Seco (C por CHNS)
+#' DAS (cm): médias de parcela 6.16-9.16 | HT (cm): médias de parcela 212-366 | n = 24 (12 por área) | Autor: Albuquerque (2023)
+#' referência: Albuquerque, T.P., 2023: Estoque e incremento de carbono em lavouras de café com idade de 7 e 16 anos em Minas Gerais. Dissertação (Mestrado em Ciência Florestal), Universidade Federal de Viçosa. Artigo 2, Tabela 5, modelo 6, combinação B.
+#'
+#' Modelo de Meyer: Y = b0 + b1*DAS + b2*DAS^2 + b3*DAS*HT + b4*DAS^2*HT + b5*HT.
+#' [ATENÇÃO] A dissertação diz que Y é o "estoque de carbono por planta", mas os valores ajustados
+#' batem com kg de CO2 por planta. Nas médias das áreas, o modelo dá 3.49 e 9.23, e os estoques
+#' publicados para a combinação B (Artigo 1, Tabelas 3 e 4) são 4.29 e 8.21 kg CO2/planta
+#' (= 1.17 e 2.24 kg C). Por isso a função converte Y para kg C (x 12/44).
+#' A faixa individual de DAS e HT não foi publicada; o aviso usa as médias de parcela.
+#' Polinômio: fica NEGATIVO para plantas finas e altas (ex.: DAS = 5 cm com HT > 260 cm). Não extrapolar.
+#' Sistema: cv. Catuaí, a pleno sol; área 1 com 7 anos (4 630 plantas/ha), área 2 com 16 anos (3 404 plantas/ha).
+#' Raízes amostradas em trincheira de 1/4 da área útil, em 1 planta por classe diamétrica (4 por área).
+#'
+#' @param diam_solo Diâmetro à altura do solo (DAS) [cm]
+#' @param altura Altura total (HT) [cm]
+#' @return Carbono total da planta (aéreo + raízes) [kg C]
+#' @export
+Coffeaarabica_TOTAL_Albuquerque2023_MG_meyer <- function(diam_solo,
+                                                  altura) {
+  .coffea_check(diam_solo, 6.0, 9.2, "diam_solo")
+  .coffea_check(altura, 210, 370, "altura")
+  co2 <- 73.43588224 -
+    16.46810016 * diam_solo +
+    0.88309797 * diam_solo^2 +
+    0.08317327 * diam_solo * altura -
+    0.00434790 * diam_solo^2 * altura -
+    0.35838152 * altura
+  if (any(co2 < 0, na.rm = TRUE)) warning("Estimativa negativa: combinação DAS x HT fora do domínio do polinômio.", call. = FALSE)
+  return(co2 * 12 / 44)
+}
+
+
+#' Café arábica (Coffea arabica) | Três Pontas, MG - Schumacher-Hall, ajuste geral
+#'
+#' Estado: MG | Compartimento: Total (aéreo + raízes) | R2aj: 0.7029 | Syx: 30.93% | Peso: Seco (C por CHNS)
+#' DAS (cm): médias de parcela 6.16-9.16 | HT (cm): médias de parcela 212-366 | n = 24 | Autor: Albuquerque (2023)
+#' referência: Albuquerque, 2023 (ver acima). Artigo 2, Tabela 5, modelo 8, combinação B.
+#'
+#' Modelo: Y = 0.00026131650 * DAS^1.39059313870 * HT^1.26105717270.
+#' A precisão é quase igual à de Meyer, mas sempre positiva e mais estável fora da faixa.
+#' É a opção RECOMENDADA desta dissertação para inventário.
+#' [ATENÇÃO] Mesma questão de unidade: Y é tratado como kg CO2 e convertido para kg C (x 12/44).
+#'
+#' @param diam_solo Diâmetro à altura do solo (DAS) [cm]
+#' @param altura Altura total (HT) [cm]
+#' @return Carbono total da planta (aéreo + raízes) [kg C]
+#' @export
+Coffeaarabica_TOTAL_Albuquerque2023_MG_schumacher <- function(diam_solo,
+                                                       altura) {
+  .coffea_check(diam_solo, 6.0, 9.2, "diam_solo")
+  .coffea_check(altura, 210, 370, "altura")
+  co2 <- 0.00026131650 * diam_solo^1.39059313870 * altura^1.26105717270
+  return(co2 * 12 / 44)
+}
+
+
+#' Café arábica (Coffea arabica) | Três Pontas, MG - Meyer, lavoura de 7 anos (área 1)
+#'
+#' Estado: MG | Compartimento: Total (aéreo + raízes) | R2aj: 0.7342 | Syx: 20.59% | Peso: Seco (C por CHNS)
+#' DAS (cm): médias de parcela 6.16-7.08 | HT (cm): 212-258 | n = 12 | Autor: Albuquerque (2023)
+#' referência: Albuquerque, 2023 (ver acima). Artigo 2, Tabela 3 ("área 1"), modelo 6.
+#'
+#' [ATENÇÃO] O texto da dissertação diz que a Tabela 3 é da área 2, mas a legenda diz área 1.
+#' A legenda foi confirmada pelos valores: nas médias de cada área, os coeficientes da Tabela 4
+#' reproduzem o estoque da área 2 (9.1 contra 8.2 kg CO2), e os da Tabela 3 não.
+#' Saída convertida de kg CO2 para kg C. Coeficientes muito grandes: use só dentro da faixa.
+#'
+#' @param diam_solo Diâmetro à altura do solo (DAS) [cm]
+#' @param altura Altura total (HT) [cm]
+#' @return Carbono total da planta (aéreo + raízes) [kg C]
+#' @export
+Coffeaarabica_TOTAL_Albuquerque2023_MG_meyer_7anos <- function(diam_solo,
+                                                        altura) {
+  .coffea_check(diam_solo, 6.0, 7.2, "diam_solo")
+  .coffea_check(altura, 210, 260, "altura")
+  co2 <- -193.81985627 +
+    57.15503816 * diam_solo -
+    3.93858478 * diam_solo^2 -
+    0.25576422 * diam_solo * altura +
+    0.01787649 * diam_solo^2 * altura +
+    0.87277087 * altura
+  if (any(co2 < 0, na.rm = TRUE)) warning("Estimativa negativa: combinação DAS x HT fora do domínio do polinômio.", call. = FALSE)
+  return(co2 * 12 / 44)
+}
+
+
+#' Café arábica (Coffea arabica) | Três Pontas, MG - Meyer, lavoura de 16 anos (área 2)
+#'
+#' Estado: MG | Compartimento: Total (aéreo + raízes) | R2aj: 0.7011 | Syx: 19.91% | Peso: Seco (C por CHNS)
+#' DAS (cm): médias de parcela 8.11-9.16 | HT (cm): 298-366 | n = 12 | Autor: Albuquerque (2023)
+#' referência: Albuquerque, 2023 (ver acima). Artigo 2, Tabela 4 ("área 2"), modelo 6.
+#'
+#' Ver as notas da função de 7 anos. Saída convertida de kg CO2 para kg C.
+#'
+#' @param diam_solo Diâmetro à altura do solo (DAS) [cm]
+#' @param altura Altura total (HT) [cm]
+#' @return Carbono total da planta (aéreo + raízes) [kg C]
+#' @export
+Coffeaarabica_TOTAL_Albuquerque2023_MG_meyer_16anos <- function(diam_solo,
+                                                         altura) {
+  .coffea_check(diam_solo, 8.0, 9.3, "diam_solo")
+  .coffea_check(altura, 295, 370, "altura")
+  co2 <- 801.781092 -
+    187.032076 * diam_solo +
+    10.4047413 * diam_solo^2 +
+    0.6297528 * diam_solo * altura -
+    0.0349294 * diam_solo^2 * altura -
+    2.6951774 * altura
+  if (any(co2 < 0, na.rm = TRUE)) warning("Estimativa negativa: combinação DAS x HT fora do domínio do polinômio.", call. = FALSE)
+  return(co2 * 12 / 44)
+}
+
+
+# =============================================================================
+# COFFEA ARABICA - OUTROS PAÍSES
+# =============================================================================
+
+#' Café arábica (Coffea arabica) | Matagalpa, Nicarágua (d15 + altura)
+#'
+#' País: NI | Compartimento: Total (aéreo: folhas + ramos + caule) | R2aj: 0.94 | Syx: RMSE 0.15 (escala log10), MSE 0.02 | Peso: Seco
+#' D15 range (cm): 0.3-7.4 | h (m): 0.3-3.3 | Biomassa: 0.005-2.8 kg | n = 96 | Autor: Segura, Kanninen & Suárez (2006)
+#' referência: Segura, M.; Kanninen, M.; Suárez, D., 2006: Allometric models for estimating aboveground biomass of shade trees and coffee bushes grown together. Agroforestry Systems 68: 143-150. DOI 10.1007/s10457-006-9005-x.
+#'
+#' Equação 4 (Tabela 3): log10(B) = -1.113 + 1.578*log10(d15) + 0.581*log10(h).
+#' CORRIGIDO: a versão anterior usava os coeficientes de Suárez et al. (2004)
+#' (-1.15; 1.66; 0.54), um ajuste anterior com os mesmos dados.
+#' Sem fator de correção do viés logarítmico (não reportado).
+#' 37 fazendas de SAF com café, região de San Ramón; 19% das plantas eram recepadas
+#' (2+ brotações). Densidade básica do café: 0.82 g/cm3.
 #'
 #' @param diam_15 Diâmetro do caule a 15 cm do solo [cm]
 #' @param altura Altura total da planta [m]
 #' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
 #' @return Carbono acima do solo [kg]
 #' @export
-coffee_carbon_segura2006 <- function(diam_15,
-                                     altura,
-                                     porc_C = 0.47) {
-  return(porc_C * 10^(-1.15 + 1.66 * log10(diam_15) + 0.54 * log10(altura)))
+Coffeaarabica_AGB_Segura2006_NI <- function(diam_15,
+                                       altura,
+                                       porc_C = 0.47) {
+  .coffea_check(diam_15, 0.3, 7.4, "diam_15")
+  .coffea_check(altura, 0.3, 3.3, "altura")
+  return(porc_C * 10^(-1.113 + 1.578 * log10(diam_15) + 0.581 * log10(altura)))
 }
 
 
-#' Café arábica (Coffea arabica) | Rift Valley, Etiópia
+#' Café arábica (Coffea arabica) | Matagalpa, Nicarágua (só d15)
 #'
-#' Estado: Sidama/Gedeo (Etiópia) | Compartimento: Total (aéreo) | R2: ~0.80 | Syx: - | Peso: Seco
-#' D40 range (cm): - | Autor: Negash, Starr, Kanninen & Berhe (2013)
-#' referência: Negash, M.; Starr, M.; Kanninen, M.; Berhe, L., 2013: Allometric equations for estimating aboveground biomass of Coffea arabica L. grown in the Rift Valley escarpment of Ethiopia. Agroforestry Systems 87(4): 953-966. Errata: 87(6): 1451.
-#' Modelo: B = 0.147 * d40^2 (equação "square power", a mais bem ranqueada). [CONFERIR] coeficiente na errata.
+#' País: NI | Compartimento: Total (aéreo) | R2aj: 0.93 | Syx: RMSE 0.16 (escala log10), MSE 0.03 | Peso: Seco
+#' D15 range (cm): 0.3-7.4 | n = 96 | Autor: Segura, Kanninen & Suárez (2006)
+#' referência: Segura et al., 2006, Agroforestry Systems 68: 143-150 (ver acima).
 #'
-#' @param diam_40 Diâmetro do caule a 40 cm do solo [cm]
+#' Equação 3 (Tabela 3): log10(B) = -1.181 + 1.991*log10(d15). Útil quando a altura não foi
+#' medida; o desempenho é quase igual ao da equação 4 (FI 0.98 em ambas).
+#'
+#' @param diam_15 Diâmetro do caule a 15 cm do solo [cm]
 #' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
 #' @return Carbono acima do solo [kg]
 #' @export
-coffee_carbon_negash2013_d40 <- function(diam_40,
-                                         porc_C = 0.47) {
+Coffeaarabica_AGB_Segura2006_NI_d15 <- function(diam_15,
+                                           porc_C = 0.47) {
+  .coffea_check(diam_15, 0.3, 7.4, "diam_15")
+  return(porc_C * 10^(-1.181 + 1.991 * log10(diam_15)))
+}
+
+
+#' Café arábica (Coffea arabica) | Gedeo, Etiópia (d40)
+#'
+#' País: ET | Compartimento: Total (aéreo: caule + ramos + ramos finos e folhas) | R2: 0.80 | Syx: SEE 7.110 kg; viés -0.115 kg | Peso: Seco
+#' d40 range (cm): 3.8-22.8 | h (m): 4.1-7.0 | Biomassa média 22.9 +- 15.8 kg | n = 31 (54 fustes) | Autor: Negash, Starr, Kanninen & Berhe (2013)
+#' referência: Negash, M.; Starr, M.; Kanninen, M.; Berhe, L., 2013: Allometric equations for estimating aboveground biomass of Coffea arabica L. grown in the Rift Valley escarpment of Ethiopia. Agroforestry Systems 87(4): 953-966. DOI 10.1007/s10457-013-9611-3. Errata: 87(6): 1451 (corrige só a área de copa da Tabela 2; os coeficientes não mudam).
+#'
+#' Modelo M6 (Tabela 6, 1º no ranking): B = 0.147*d40^2.
+#' Cafeeiros grandes de SAF indígena (1 524-2 190 m), cortados a 40 cm para rebrota. Em plantas com
+#' vários fustes, use o diâmetro equivalente: coffea_diam_equivalente(c(d1, d2, ...)).
+#' Validação cruzada (n = 25/6): coeficiente estável. Validade duvidosa para cafeeiros pequenos
+#' de lavoura comercial (fora da faixa de d40).
+#'
+#' @param diam_40 Diâmetro do caule a 40 cm do solo (ou equivalente, para vários fustes) [cm]
+#' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
+#' @return Carbono acima do solo [kg]
+#' @export
+Coffeaarabica_AGB_Negash2013_ET <- function(diam_40,
+                                       porc_C = 0.47) {
+  .coffea_check(diam_40, 3.8, 22.8, "diam_40")
   return(porc_C * (0.147 * diam_40^2))
 }
 
 
-#' Café arábica (Coffea arabica) | Rift Valley, Etiópia (modelo com altura)
+#' Café arábica (Coffea arabica) | Gedeo, Etiópia (DAP + altura)
 #'
-#' Estado: Sidama/Gedeo (Etiópia) | Compartimento: Total (aéreo) | R2: - | Syx: - | Peso: Seco
-#' DBH range (cm): - | Autor: Negash, Starr, Kanninen & Berhe (2013)
-#' referência: Negash et al., 2013 (ver acima), conforme reproduzida em Joncas et al., 2024 (Agroforestry Systems 98(7): 2533-2545).
-#' Modelo: B = 0.117 * D^1.732 * H^0.760. [CONFERIR] Joncas et al. informam D a 1,3 m;
-#' confira no original se o diâmetro é d40 ou d1.3.
+#' País: ET | Compartimento: Total (aéreo) | R2: 0.78 | Syx: SEE 7.718 kg; viés 0.149 kg | Peso: Seco
+#' DBH range (cm): 3.0-18.3 | h (m): 4.1-7.0 | n = 31 | Autor: Negash et al. (2013)
+#' referência: Negash et al., 2013, Agroforestry Systems 87: 953-966 (ver acima).
 #'
-#' @param diam Diâmetro do caule [cm] (ver nota sobre altura de medição)
-#' @param altura Altura total da planta [m]
+#' Modelo M3 (Tabela 6): B = 0.117*d^1.732*h^0.760, com d = DAP a 1.3 m (confirmado na Tabela 3).
+#' Os parâmetros b1 e b3 não são significativos (ns). Joncas et al. (2024) usaram esta equação
+#' para C. canephora na Costa do Marfim (DAP médio de 8.72 cm), como estimativa mínima.
+#'
+#' @param diam_130 Diâmetro a 1.3 m (DAP) [cm]
+#' @param altura Altura total [m]
 #' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
 #' @return Carbono acima do solo [kg]
 #' @export
-coffee_carbon_negash2013_dh <- function(diam,
-                                        altura,
-                                        porc_C = 0.47) {
-  return(porc_C * (0.117 * diam^1.732 * altura^0.760))
+Coffeaarabica_AGB_Negash2013_ET_dh <- function(diam_130,
+                                          altura,
+                                          porc_C = 0.47) {
+  .coffea_check(diam_130, 3.0, 18.3, "diam_130")
+  .coffea_check(altura, 4.1, 7.0, "altura")
+  return(porc_C * (0.117 * diam_130^1.732 * altura^0.760))
 }
 
 
-#' Café arábica (Coffea arabica) | Líbano, Tolima, Colômbia
+#' Café arábica (Coffea arabica) | Líbano, Tolima, Colômbia (D15 + altura)
 #'
-#' Estado: Tolima (Colômbia) | Compartimento: Total (aéreo) | R2: 0.82 | Syx: - | Peso: Seco
-#' D15 range (cm): - (n = 40; cv. Caturra e Castillo) | Autor: Andrade et al. (2018)
-#' referência: Andrade, H.J.; Segura, M.A.; Feria, M. et al., 2018: Above-ground biomass models for coffee bushes (Coffea arabica L.) in Líbano, Tolima, Colombia. Agroforestry Systems 92: 775-784. DOI 10.1007/s10457-016-0047-4.
-#' Modelo: B = 0.36 - 0.18*D15 + 0.08*D15^2 (modelo "prático", só com D15).
+#' País: CO | Compartimento: Total (aéreo: tronco + ramos + folhas + frutos) | R2: 0.88 (aj. 0.87) | Syx: RMSE 0.52 (escala ln) | Peso: Seco
+#' D15 range (cm): 0.6-8.0 | ht (m): 0.46-3.00 | Biomassa: 0.02-4.87 kg | n = 40 | Autor: Andrade et al. (2018)
+#' referência: Andrade, H.J.; Segura, M.A.; Feria, M.; Suárez, W., 2018: Above-ground biomass models for coffee bushes (Coffea arabica L.) in Líbano, Tolima, Colombia. Agroforestry Systems 92: 775-784. DOI 10.1007/s10457-016-0047-4.
+#'
+#' NOVO: melhor modelo do artigo (Tabela 4): ln(B) = -1.92 + 0.95*ln(D15) + 1.42*ln(ht).
+#' Sem fator de correção do viés logarítmico (não reportado).
+#' cv. Caturra (n = 20) e Castillo (n = 20); um modelo serve para ambas (teste de dummy, P > 0.12).
+#' Monocultivo, SAF com banana, SAF com Cordia alliodora e sistema orgânico; 1 456 m, 2 128 mm/ano.
+#' Os autores observam saturação das estimativas acima de 3 kg/planta.
+#'
+#' @param diam_15 Diâmetro do caule a 15 cm do solo [cm]
+#' @param altura Altura total [m]
+#' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
+#' @return Carbono acima do solo [kg]
+#' @export
+Coffeaarabica_AGB_Andrade2018_CO <- function(diam_15,
+                                        altura,
+                                        porc_C = 0.47) {
+  .coffea_check(diam_15, 0.6, 8.0, "diam_15")
+  .coffea_check(altura, 0.46, 3.00, "altura")
+  return(porc_C * exp(-1.92 + 0.95 * log(diam_15) + 1.42 * log(altura)))
+}
+
+
+#' Café arábica (Coffea arabica) | Líbano, Tolima, Colômbia (só D15)
+#'
+#' País: CO | Compartimento: Total (aéreo) | R2: 0.82 (aj. 0.81) | Syx: RMSE 0.61 kg | Peso: Seco
+#' D15 range (cm): 0.6-8.0 | n = 40 | Autor: Andrade et al. (2018)
+#' referência: Andrade et al., 2018, Agroforestry Systems 92: 775-784 (ver acima).
+#'
+#' Modelo "prático" (Tabela 4): B = 0.36 - 0.18*D15 + 0.08*D15^2.
+#' Parábola com mínimo em D15 = 1.125 cm (B = 0.26 kg): superestima plantas muito jovens.
 #'
 #' @param diam_15 Diâmetro do caule a 15 cm do solo [cm]
 #' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
 #' @return Carbono acima do solo [kg]
 #' @export
-coffee_carbon_andrade2018 <- function(diam_15,
-                                      porc_C = 0.47) {
+Coffeaarabica_AGB_Andrade2018_CO_d15 <- function(diam_15,
+                                            porc_C = 0.47) {
+  .coffea_check(diam_15, 0.6, 8.0, "diam_15")
   return(porc_C * (0.36 - 0.18 * diam_15 + 0.08 * diam_15^2))
 }
 
 
-#' Café arábica (Coffea arabica) | Sierra Norte de Oaxaca, México
+#' Café arábica (Coffea arabica) | Sierra Norte de Oaxaca, México (total aéreo)
 #'
-#' Estado: Oaxaca (México) | Compartimento: Total (aéreo) | R2: 0.88 | Syx: - (CME = 1.419) | Peso: Seco
-#' Db range (cm): - (n = 30) | Autor: Terán-Ramírez et al. (2018)
-#' referência: Terán-Ramírez, M.A.; Rodríguez-Ortiz, G.; Enríquez-del Valle, J.R.; Velasco-Velasco, V.A., 2018: Biomasa aérea y ecuaciones alométricas en un cafetal en la Sierra Norte de Oaxaca. Ecosistemas y Recursos Agropecuarios 5(14): 217-226.
-#' Modelo: B = 0.0774 * Db^2 * At^0.0880. [CONFERIR] A fórmula impressa é ambígua
-#' ("b0·Db² × b1·At"); a forma potência foi adotada por gerar valores plausíveis.
-#' O artigo define At em cm na tabela e em m nos métodos; aqui usa-se cm.
-#' A unidade de B não é explícita; foi assumido kg.
+#' País: MX | Compartimento: Total (aéreo) | R2: 0.88 | Syx: CME 1.419 (RMSE ~1.19 kg) | Peso: Seco
+#' Db range (cm): não reportado | n = 30 | Autor: Terán-Ramírez et al. (2018)
+#' referência: Terán-Ramírez, M.A.; Rodríguez-Ortiz, G.; Enríquez-del Valle, J.R.; Velasco-Velasco, V.A., 2018: Biomasa aérea y ecuaciones alométricas en un cafetal en la Sierra Norte de Oaxaca. Ecosistemas y Recursos Agropecuarios 5(14): 217-226. DOI 10.19136/era.a5n14.1444.
+#'
+#' CORRIGIDO: modelo LINEAR, B = 0.0774*Db^2 + 0.0880*At. O texto o descreve como "función lineal"
+#' com intercepto (termo Db^2) significativo e altura não significativa (p = 0.53). A versão
+#' anterior usava, por engano, uma forma de potência.
+#' [ATENÇÃO] A Tabela 3 diz que At está em cm, mas só com At em METROS os compartimentos ficam
+#' coerentes: caule + ramos + folhas ~ total, com caule ~ 80%. Com At em cm, o caule passaria do
+#' total. Os autores não informam a unidade da biomassa; foi assumido kg.
+#' A Tabela 3 rotula esta equação como "tallo", mas o texto a identifica como total aéreo.
+#' SAF orgânico de café sob policultivo de sombra, 1 200-1 600 m de altitude.
 #'
 #' @param diam_base Diâmetro basal (ao nível do solo) [cm]
-#' @param altura Altura total da planta [cm]
+#' @param altura Altura total [m] (ver ATENÇÃO)
 #' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
 #' @return Carbono acima do solo [kg]
 #' @export
-coffee_carbon_teran2018_total <- function(diam_base,
-                                          altura,
-                                          porc_C = 0.47) {
-  return(porc_C * (0.0774 * diam_base^2 * altura^0.0880))
+Coffeaarabica_AGB_Teran2018_MX <- function(diam_base,
+                                            altura,
+                                            porc_C = 0.47) {
+  return(porc_C * (0.0774 * diam_base^2 + 0.0880 * altura))
 }
 
 
 #' Café arábica (Coffea arabica) | Sierra Norte de Oaxaca, México (caule)
 #'
-#' Estado: Oaxaca (México) | Compartimento: Caule | R2: 0.89 | Syx: - (CME = 0.748) | Peso: Seco
-#' Db range (cm): - (n = 30) | Autor: Terán-Ramírez et al. (2018)
+#' País: MX | Compartimento: Caule | R2: 0.89 | Syx: CME 0.748 | Peso: Seco
+#' Db range (cm): não reportado | n = 30 | Autor: Terán-Ramírez et al. (2018)
 #' referência: Terán-Ramírez et al., 2018 (ver acima).
-#' Modelo: B = 0.0581 * Db^2 * At^0.1003. [CONFERIR] mesmas ressalvas da equação total.
+#'
+#' Modelo linear: B = 0.0581*Db^2 + 0.1003*At (altura ns, p = 0.33). Mesmas ressalvas de unidade.
 #'
 #' @param diam_base Diâmetro basal (ao nível do solo) [cm]
-#' @param altura Altura total da planta [cm]
+#' @param altura Altura total [m]
 #' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
 #' @return Carbono no caule [kg]
 #' @export
-coffee_carbon_teran2018_caule <- function(diam_base,
-                                          altura,
-                                          porc_C = 0.47) {
-  return(porc_C * (0.0581 * diam_base^2 * altura^0.1003))
+Coffeaarabica_STEM_Teran2018_MX <- function(diam_base,
+                                            altura,
+                                            porc_C = 0.47) {
+  return(porc_C * (0.0581 * diam_base^2 + 0.1003 * altura))
 }
 
 
 #' Café arábica (Coffea arabica) | Sierra Norte de Oaxaca, México (ramos)
 #'
-#' Estado: Oaxaca (México) | Compartimento: Ramos | R2: 0.71 | Syx: - (CME = 0.157) | Peso: Seco
-#' Db range (cm): - (n = 30) | Autor: Terán-Ramírez et al. (2018)
+#' País: MX | Compartimento: Ramos | R2aj: 0.71 | Syx: CME 0.157 | Peso: Seco
+#' Db range (cm): não reportado | n = 30 | Autor: Terán-Ramírez et al. (2018)
 #' referência: Terán-Ramírez et al., 2018 (ver acima).
-#' Modelo: B = 0.0043 * Db^2.3367 * At^0.4521 (não linear). Altura em cm [CONFERIR].
+#'
+#' Modelo não linear: B = 0.0043*Db^2.3367*At^0.4521. Altura em m (ver a nota da função total).
 #'
 #' @param diam_base Diâmetro basal (ao nível do solo) [cm]
-#' @param altura Altura total da planta [cm]
+#' @param altura Altura total [m]
 #' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
 #' @return Carbono nos ramos [kg]
 #' @export
-coffee_carbon_teran2018_ramos <- function(diam_base,
-                                          altura,
-                                          porc_C = 0.47) {
+Coffeaarabica_BRANCH_Teran2018_MX <- function(diam_base,
+                                            altura,
+                                            porc_C = 0.47) {
   return(porc_C * (0.0043 * diam_base^2.3367 * altura^0.4521))
 }
 
 
-#' Café arábica (Coffea arabica) | Comasagua, El Salvador
+#' Café arábica (Coffea arabica) | Sierra Norte de Oaxaca, México (folhas)
 #'
-#' Estado: La Libertad (El Salvador) | Compartimento: Total (aéreo: toco + rebrotes c/ ramos e folhas) | R2: 0.692 (toco); 0.914 (rebrotes) | Syx: - | Peso: Seco
-#' Diâm. range (cm): médias por fazenda: toco 4.9-6.6; rebrotes 1.89-2.87 (n = 72 plantas) | Autor: Marroquín, Sánchez & Urías (2020)
-#' referência: Marroquín Castro, R.A.; Sánchez Hernández, J.A.; Urías Fernández, R.A., 2020: Desarrollo de ecuación alométrica para estimar carbono en café (Coffea arabica L.) de media altura en el Municipio de Comasagua, Cordillera del Bálsamo, El Salvador. Agrociencia (UES).
-#' Modelo: B = 0.071*(DAB15^2 * h_toco)^0.794 + soma(0.029 * DAB_rebrote^2.758).
-#' Para cafeeiros recepados (toco com brotações), como em El Salvador.
+#' País: MX | Compartimento: Folhas | R2aj: 0.75 | Syx: CME 0.00275 | Peso: Seco
+#' Db range (cm): não reportado | n = 30 | Autor: Terán-Ramírez et al. (2018)
+#' referência: Terán-Ramírez et al., 2018 (ver acima).
 #'
-#' @param diam_toco Diâmetro do toco a 15 cm do solo [cm]
-#' @param alt_toco Altura do toco [m]
-#' @param diam_rebrotes Vetor com o diâmetro basal de cada rebrote da planta [cm]
+#' [ATENÇÃO] A fórmula impressa está ilegível ("e^(b1(b2 db-3 at))"). Os parâmetros publicados
+#' (b0 = -4.4537; b1 Db = 0.3415; b2 At = -0.0442) foram lidos como B = exp(b0 + b1*Db + b2*At).
+#' Esta leitura fecha a soma caule + ramos + folhas com o total. Use com cautela.
+#'
+#' @param diam_base Diâmetro basal (ao nível do solo) [cm]
+#' @param altura Altura total [m]
 #' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
-#' @return Carbono acima do solo de uma planta [kg]
+#' @return Carbono nas folhas [kg]
 #' @export
-coffee_carbon_marroquin2020 <- function(diam_toco,
-                                        alt_toco,
-                                        diam_rebrotes,
-                                        porc_C = 0.47) {
-  b_toco <- 0.071 * (diam_toco^2 * alt_toco)^0.794
-  b_rebrotes <- sum(0.029 * diam_rebrotes^2.758)
-  return(porc_C * (b_toco + b_rebrotes))
+Coffeaarabica_LEAF_Teran2018_MX <- function(diam_base,
+                                             altura,
+                                             porc_C = 0.47) {
+  return(porc_C * exp(-4.4537 + 0.3415 * diam_base - 0.0442 * altura))
 }
 
 
-#' Café arábica (Coffea arabica) | Três Pontas, Minas Gerais (Meyer, geral)
+#' Café arábica (Coffea arabica) | Comasagua, El Salvador (cafeeiros recepados)
 #'
-#' Estado: MG | Compartimento: Total (aéreo + raízes) | R2: 0.7131 (aj.) | Syx: 28.14% | Peso: Seco (C por CHNS)
-#' DAS range (cm): médias de parcela 6.16-9.16; HT 212-366 cm (cv. Catuaí, 7 e 16 anos) | Autor: Albuquerque (2023)
-#' referência: Albuquerque, T.P., 2023: Estoque e incremento de carbono em lavouras de café com idade de 7 e 16 anos em Minas Gerais. Dissertação (Mestrado), Universidade Federal de Viçosa. DOI 10.47328/ufvbbt.2024.077.
-#' Modelo (Meyer): C = b0 + b1*DAS + b2*DAS^2 + b3*DAS*HT + b4*DAS^2*HT + b5*HT.
-#' Ajuste "geral" (as duas idades juntas), combinação B (parte aérea + raízes).
-#' [CONFERIR] A equação já estima carbono, então não leva porc_C. A unidade da
-#' variável dependente (kg C ou kg CO2) não é explícita no texto, e a forma
-#' do modelo foi reconstruída de tabela ilegível.
-#' Polinômio: não extrapolar fora da faixa amostrada.
+#' País: SV | Compartimento: Total (aéreo: toco + rebrotes + bandolas + folhas; opcionalmente + raízes) | R2: 0.692 (toco); 0.914 (rebrotes) | Syx: não reportado | Peso: Seco
+#' X toco (DAB15^2 * h_toco): ~1-40 (lido do gráfico) | DAB rebrotes (cm): ~0.4-5 (lido do gráfico) | n = 72 plantas (72 tocos, 196 rebrotes) | Autor: Marroquín, Sánchez & Urías (2020)
+#' referência: Marroquín Castro, R.A.; Sánchez Hernández, J.A.; Urías Fernández, R.A., 2020: Desarrollo de ecuación alométrica para estimar carbono en café (Coffea arabica L.) de media altura en el Municipio de Comasagua, Cordillera del Bálsamo, El Salvador. Revista Agrociencia (UES) IV(17): 6-19. DOI 10.5281/zenodo.10709162.
 #'
-#' @param diam_solo Diâmetro à altura do solo (DAS) [cm]
-#' @param altura Altura total (HT) [cm]
-#' @return Carbono total da planta (aéreo + raízes) [kg] (ver nota)
+#' Eq. 10: B_toco = 0.071*(DAB15^2 * h_toco)^0.794 (DAB15 em cm; h_toco em m).
+#' Eq. 12: B_rebrote = 0.029*DAB^2.758, somado sobre todos os rebrotes da planta.
+#' Eq. 13 (total com raízes): (B_toco + soma B_rebrotes) * 1.3293. Raízes = 32.93% da parte aérea.
+#' Cafezais de 800-1 200 m (Borbón, Pacamara e outras variedades); 3 906 plantas/ha (1.6 x 1.6 m).
+#' Densidade básica: 0.80 (rebrote) e 0.79 g/cm3 (toco). Os autores usaram 0.47 de C.
+#'
+#' @param diam_toco Diâmetro do toco a 15 cm da base [cm]
+#' @param alt_toco Altura do toco [m]
+#' @param diam_rebrotes Vetor com o diâmetro basal de cada rebrote [cm], ou uma lista (um vetor por planta)
+#' @param incluir_raiz Se TRUE, aplica o fator 1.3293 da Eq. 13 (padrão: FALSE)
+#' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
+#' @return Carbono da planta [kg]: acima do solo, ou total se incluir_raiz = TRUE
 #' @export
-coffee_carbon_albuquerque2023_meyer <- function(diam_solo,
-                                                altura) {
-  return(73.43588224 -
-           16.46810016 * diam_solo +
-           0.88309797 * diam_solo^2 +
-           0.08317327 * diam_solo * altura -
-           0.00434790 * diam_solo^2 * altura -
-           0.35838152 * altura)
+Coffeaarabica_AGB_Marroquin2020_SV <- function(diam_toco,
+                                          alt_toco,
+                                          diam_rebrotes,
+                                          incluir_raiz = FALSE,
+                                          porc_C = 0.47) {
+  x_toco <- diam_toco^2 * alt_toco
+  .coffea_check(x_toco, 1, 40, "diam_toco^2 * alt_toco")
+  if (!is.list(diam_rebrotes)) diam_rebrotes <- list(diam_rebrotes)
+  .coffea_check(unlist(diam_rebrotes), 0.4, 5, "diam_rebrotes")
+  b_toco <- 0.071 * x_toco^0.794
+  b_rebrotes <- vapply(diam_rebrotes, function(d) sum(0.029 * d^2.758), numeric(1))
+  fator_raiz <- if (incluir_raiz) 1.3293 else 1
+  return(porc_C * (b_toco + b_rebrotes) * fator_raiz)
 }
 
 
-#' Café arábica (Coffea arabica) | Três Pontas, Minas Gerais (Schumacher, geral)
-#'
-#' Estado: MG | Compartimento: Total (aéreo + raízes) | R2: 0.7029 (aj.) | Syx: 30.93% | Peso: Seco (C por CHNS)
-#' DAS range (cm): médias de parcela 6.16-9.16; HT 212-366 cm (cv. Catuaí, 7 e 16 anos) | Autor: Albuquerque (2023)
-#' referência: Albuquerque, 2023 (ver acima).
-#' Modelo (Schumacher-Hall): C = 0.00026131650 * DAS^1.39059314 * HT^1.26105717.
-#' Precisão quase igual à de Meyer e comportamento mais estável fora da faixa
-#' amostrada. [CONFERIR] mesmas ressalvas de unidade.
-#'
-#' @param diam_solo Diâmetro à altura do solo (DAS) [cm]
-#' @param altura Altura total (HT) [cm]
-#' @return Carbono total da planta (aéreo + raízes) [kg] (ver nota)
-#' @export
-coffee_carbon_albuquerque2023_schumacher <- function(diam_solo,
-                                                     altura) {
-  return(0.00026131650 * diam_solo^1.39059314 * altura^1.26105717)
-}
+# =============================================================================
+# COFFEA SP. (espécie não informada) - usada para C. canephora e C. arabica
+# =============================================================================
 
-
-# -----------------------------------------------------------------------------
-# COFFEA CANEPHORA (robusta / conilon)
-# -----------------------------------------------------------------------------
-
-#' Café robusta (Coffea canephora) | Java Oriental / Lampung, Indonésia
+#' Café podado (Coffea sp.) | Java Oriental / Lampung, Indonésia
 #'
-#' Estado: Java Oriental / Lampung (Indonésia) | Compartimento: Total (aéreo, café podado) | R2: - | Syx: - | Peso: Seco
-#' D range (cm): - | Autor: Arifin (2001), em van Noordwijk et al. (2002)
-#' referência: van Noordwijk, M.; Rahayu, S.; Hairiah, K.; Wulan, Y.C.; Farida, A.; Verbist, B., 2002: Carbon stock assessment for a forest-to-coffee conversion landscape in Sumber-Jaya (Lampung, Indonesia): from allometric equations to land use change analysis. Science in China (Series C) 45 (supl.): 75-86.
-#' Modelo: B = 0.281 * D^2.06. Também usada por Andreansyah et al. (2023) e
-#' Joncas et al. (2024) para C. canephora. [CONFERIR] O artigo não diz a
-#' espécie (região de robusta) nem a altura de medição do diâmetro.
+#' País: ID | Compartimento: Total (aéreo) | R2: 0.95 | Syx: não reportado | Peso: Seco
+#' D range (cm): ~1-10 (gráfico; Negash et al. 2013) | Autor: Arifin (2001), em van Noordwijk et al. (2002)
+#' referência: van Noordwijk, M.; Rahayu, S.; Hairiah, K.; Wulan, Y.C.; Farida, A.; Verbist, B., 2002: Carbon stock assessment for a forest-to-coffee conversion landscape in Sumber-Jaya (Lampung, Indonesia): from allometric equations to land use change analysis. Science in China (Series C) 45 (supl.). Também em Hairiah, K. et al., 2010: Measuring Carbon Stocks Across Land Use Systems: A Manual. ICRAF, Bogor (Tabela 3).
 #'
-#' @param diam Diâmetro do caule [cm] (altura de medição não especificada na fonte)
+#' Modelo: B = 0.281*D^2.06 (Fig. 1: y = 0.2811*x^2.0635, R2 = 0.95) para "café regularmente podado".
+#' D = diâmetro do caule a 1.35 m (eixo da Fig. 1 de van Noordwijk et al.); o manual de Hairiah
+#' et al. (2010) chama de DAP. Altura associada: H = 1.79*D^0.08.
+#' [ATENÇÃO] ESPÉCIE NÃO INFORMADA na fonte. Negash et al. (2013) a descrevem como C. arabica podado;
+#' Joncas et al. (2024), via Andreansyah et al. (2023), a aplicam a C. canephora e C. liberica.
+#' Na região de origem predomina o robusta. Superestima a biomassa (viés de +10.3 kg em Negash et al. 2013).
+#' van Noordwijk et al. usaram 0.45 de C.
+#'
+#' @param diam_135 Diâmetro do caule a 1.35 m [cm]
 #' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
 #' @return Carbono acima do solo [kg]
 #' @export
-coffee_carbon_arifin2001 <- function(diam,
-                                     porc_C = 0.47) {
-  return(porc_C * (0.281 * diam^2.06))
+Coffeasp_AGB_Arifin2001_ID <- function(diam_135,
+                                  porc_C = 0.47) {
+  .coffea_check(diam_135, 1, 10, "diam_135")
+  return(porc_C * (0.281 * diam_135^2.06))
 }
 
 
-#' Café robusta (Coffea canephora) | Raízes, Lampung, Indonésia
+#' Café (Coffea sp.) | Raízes, Sumberjaya, Lampung, Indonésia
 #'
-#' Estado: Lampung (Indonésia) | Compartimento: Raízes | R2: - | Syx: - | Peso: Seco
-#' Dprox range (cm): - (6 plantas de 1 a 10 anos; análise funcional de ramificação) | Autor: van Noordwijk et al. (2002)
+#' País: ID | Compartimento: Raízes | R2: não reportado | Syx: não reportado | Peso: Seco
+#' Dprox range (cm): não reportado | n = 6 plantas (34 pontos de ramificação) | Autor: van Noordwijk et al. (2002)
 #' referência: van Noordwijk et al., 2002 (ver acima).
-#' Modelo: B = 0.0074 * Dprox^3.14, com Dprox = diâmetro da raiz proximal.
 #'
-#' @param diam_raiz_prox Diâmetro da raiz proximal [cm]
+#' Modelo: B = 0.0074*Dprox^3.14, derivado por análise funcional de ramificação (FBA), não por
+#' colheita destrutiva. Dprox = diâmetro de uma raiz proximal; some as raízes proximais da planta.
+#' Raízes expostas em 3 cafeeiros de cada idade (1, 3, 7 e 10 anos).
+#' A razão parte aérea:raiz caiu de 4:1 para 2:1 com a idade.
+#' [ATENÇÃO] Espécie não informada; região de robusta.
+#'
+#' @param diam_raiz_prox Vetor com o diâmetro de cada raiz proximal [cm]
 #' @param porc_C Proporção de carbono na biomassa (padrão: 0.47)
 #' @return Carbono abaixo do solo [kg]
 #' @export
-coffee_carbon_vannoordwijk2002_raiz <- function(diam_raiz_prox,
-                                                porc_C = 0.47) {
-  return(porc_C * (0.0074 * diam_raiz_prox^3.14))
+Coffeasp_BGB_VanNoordwijk2002_ID <- function(diam_raiz_prox,
+                                             porc_C = 0.47) {
+  return(porc_C * sum(0.0074 * diam_raiz_prox^3.14))
 }
+
+
+
 
 
